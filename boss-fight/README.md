@@ -34,8 +34,16 @@ Calibrado **acima do Ender Dragon buffado** (`VanillaBosses`: 200 HP base → ~4
 3. **Fase 3 — Coro das Mil Almas (33%–0%)**: escuridão, **3 clones ilusórios** do I8 (bater no falso causa dano e risada!), **combos duplos** (**Vórtice Elétrico** = Ar+Elétrico, **Erupção Sísmica** = Fogo+Terra), teleporte relâmpago com ataque, **Fúria** aos 15% e **Último Suspiro** ao morrer!
 
 ## Dublagem & Resource Pack
-- Consulte [`ROTEIRO_DUBLAGEM.md`](./ROTEIRO_DUBLAGEM.md) para as **24 falas**, emoções e receita de efeitos de várias almas falando juntas.
+- Pasta configurada das gravações: `C:\Users\Kayky\Desktop\Dublagens do I8`
+- Consulte [`ROTEIRO_DUBLAGEM.md`](./ROTEIRO_DUBLAGEM.md) para as **25 falas**, emoções e receita de efeitos de várias almas falando juntas.
 - Template pronto em [`resource-pack-template/`](./resource-pack-template/) com `pack.mcmeta` e `assets/i8boss/sounds.json`.
+
+## Regras da Batalha Final
+- **Todos os jogadores são puxados**: quando o I8 for invocado (pela Fenda do Vazio ou comando), `entry.pull-all-players: true` teleporta **todos os jogadores online** para `i8_void` e inicia a contagem.
+- **Modo espectador + prisão na dimensão**: quem morrer durante a luta renasce dentro de `i8_void` em **`SPECTATOR`**, impedido de sair da dimensão (e `/i8boss leave` fica bloqueado) até o fim da batalha.
+- **Dois finais possíveis**:
+  - **Vitória**: todos os espectadores voltam para `SURVIVAL`, recebem XP/loot e retornam ao `hub` após `45s`.
+  - **Derrota (*Final Ruim*)**: se **todos** morrerem, toca `defeat.ogg`, exibe o título **`FINAL RUIM`** por `8s`, restaura o modo de jogo e devolve todos ao `hub`.
 
 ## Comandos
 - `/i8boss info` | `/i8boss solo` | `/i8boss group` | `/i8boss join` | `/i8boss start` | `/i8boss leave` | `/i8boss status`

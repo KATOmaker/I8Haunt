@@ -21,10 +21,16 @@ dimension:
 entry:
   # Nivel minimo recomendado/exigido (estilo LagLegalMastery)
   min-level: 20
-  max-players: 6
+  max-players: 100
+  # Quando o I8 e spawnado, TODOS os jogadores online sao puxados para a dimensao!
+  pull-all-players: true
+  # Quem entrar no servidor no meio da luta vira espectador preso na dimensao
+  pull-late-joiners: true
   solo-countdown-seconds: 15
-  group-countdown-seconds: 5
+  group-countdown-seconds: 10
   loot-time-seconds: 45
+  # Tempo da tela dramatica do FINAL RUIM se todos morrerem (segundos)
+  defeat-screen-seconds: 8
 
 boss:
   name: "I8, Coro das Almas"
@@ -74,7 +80,9 @@ loot:
 
 voice:
   # Prefixo no resource pack: assets/i8boss/sounds/voice/<id>.ogg
+  # Pasta local de origem das gravacoes: C:\Users\Kayky\Desktop\Dublagens do I8
   enabled: true
+  source-folder: "C:\\Users\\Kayky\\Desktop\\Dublagens do I8"
   namespace: "i8boss"
   volume: 1.0
   subtitles-in-chat: true

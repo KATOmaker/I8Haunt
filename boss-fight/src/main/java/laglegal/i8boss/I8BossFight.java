@@ -4,8 +4,10 @@ import com.destroystokyo.paper.SkinParts;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -32,9 +34,12 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -51,7 +56,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class I8BossFight {
 
-    public enum State { LOBBY, COUNTDOWN, ACTIVE, LOOT, ENDED }
+    public enum State { LOBBY, COUNTDOWN, ACTIVE, LOOT, DEFEAT, ENDED }
 
     public static final String TAG_BOSS = "i8boss_core";
     public static final String TAG_VISUAL = "i8boss_visual";
@@ -66,6 +71,8 @@ public final class I8BossFight {
     private final I8BossElements elements;
 
     private final Set<UUID> participants = new HashSet<>();
+    private final Set<UUID> fallen = new HashSet<>();
+    private final Map<UUID, GameMode> previousModes = new HashMap<>();
     private final List<EnderCrystal> crystals = new ArrayList<>();
     private final List<Mannequin> clones = new ArrayList<>();
     private final List<Mob> minions = new ArrayList<>();
@@ -99,27 +106,158 @@ public final class I8BossFight {
     public int phase() { return phase; }
     public boolean isShieldActive() { return shieldActive; }
     public boolean containsPlayer(UUID uuid) { return participants.contains(uuid); }
+    public boolean isFallen(UUID uuid) { return fallen.contains(uuid); }
     public Set<UUID> participants() { return participants; }
+    public int aliveCount() {
+        int alive = 0;
+        for (UUID id : participants) {
+            if (fallen.contains(id)) continue;
+            Player p = plugin.getServer().getPlayer(id);
+            if (p != null && p.isOnline() && !p.isDead()) alive++;
+        }
+        return alive;
+    }
+    public Location spectatorSpawn() {
+        Location c = dimension.center().clone();
+        c.setY(cfg.floorY() + 14.0);
+        return c;
+    }
     public boolean isBossCore(Entity e) { return e != null && bossCore != null && e.getUniqueId().equals(bossCore.getUniqueId()); }
 
     public boolean addPlayer(Player p) {
-        if (state != State.LOBBY && state != State.COUNTDOWN) return false;
-        if (participants.size() >= cfg.maxPlayers()) return false;
+        if (state != State.LOBBY && state != State.COUNTDOWN && state != State.ACTIVE) return false;
+        if (participants.contains(p.getUniqueId())) return true;
+        if (!cfg.pullAllPlayers() && participants.size() >= cfg.maxPlayers()) return false;
         participants.add(p.getUniqueId());
+        previousModes.putIfAbsent(p.getUniqueId(), p.getGameMode());
         p.teleport(dimension.playerSpawn());
-        p.sendMessage("§5[I8] §dVocê entrou no Vazio do I8 (" + participants.size() + "/" + cfg.maxPlayers() + ").");
+        p.sendMessage("§5[I8] §dVocê foi puxado para o Vazio do I8 (" + participants.size() + " alma(s)).");
         return true;
     }
 
+    /** Adiciona um jogador que entrou tarde no servidor durante a luta como espectador preso na dimensao. */
+    public void addLateSpectator(Player p) {
+        if (state != State.ACTIVE && state != State.COUNTDOWN) return;
+        participants.add(p.getUniqueId());
+        fallen.add(p.getUniqueId());
+        previousModes.putIfAbsent(p.getUniqueId(), p.getGameMode());
+        p.teleport(spectatorSpawn());
+        p.setGameMode(GameMode.SPECTATOR);
+        if (bossBar != null) bossBar.addPlayer(p);
+        p.sendMessage("§4§l[I8] §cA batalha final já começou! Você ficará como espectador preso no Vazio até o desfecho.");
+    }
+
+    /** Puxa TODOS os jogadores online do servidor para a dimensao do I8. */
+    public void pullAllOnlinePlayers() {
+        for (Player p : plugin.getServer().getOnlinePlayers()) {
+            if (!participants.contains(p.getUniqueId())) {
+                addPlayer(p);
+            }
+        }
+    }
+
+    /** Chamado quando um jogador morre dentro da dimensao durante a luta. */
+    public void onPlayerDied(Player p) {
+        UUID id = p.getUniqueId();
+        if (!participants.contains(id) || fallen.contains(id)) return;
+        if (state != State.ACTIVE && state != State.COUNTDOWN) return;
+
+        fallen.add(id);
+        previousModes.putIfAbsent(id, p.getGameMode());
+
+        int alive = aliveCount();
+        List<Player> everyone = onlinePlayers();
+        if (alive <= 0) {
+            triggerDefeatEnding();
+        } else {
+            voice.play(everyone, I8VoiceManager.VoiceLine.PLAYER_DOWN);
+            plugin.getServer().broadcast(Component.text(
+                    "§4§l[I8] §c" + p.getName() + " caiu! Sua alma agora assiste presa no Vazio... §7(" + alive + " vivo(s))"));
+        }
+    }
+
+    /** Chamado no respawn de um jogador caido: mantem em SPECTATOR e preso na dimensao. */
+    public void applySpectatorOnRespawn(Player p) {
+        if (!fallen.contains(p.getUniqueId())) return;
+        if (state != State.ACTIVE && state != State.COUNTDOWN && state != State.DEFEAT) return;
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline()) return;
+            if (state != State.ACTIVE && state != State.COUNTDOWN && state != State.DEFEAT) return;
+            p.setGameMode(GameMode.SPECTATOR);
+            p.teleport(spectatorSpawn());
+            p.showTitle(Title.title(
+                    Component.text("§4§lVOCÊ CAIU"),
+                    Component.text("§7Preso como espectador até o fim da batalha..."),
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2600), Duration.ofMillis(800))
+            ));
+        }, 1L);
+    }
+
+    /** Final Ruim: todos os jogadores morreram! */
+    private void triggerDefeatEnding() {
+        if (state == State.DEFEAT || state == State.ENDED) return;
+        state = State.DEFEAT;
+        if (loopTask != null) { loopTask.cancel(); loopTask = null; }
+        if (bossBar != null) {
+            bossBar.setColor(BarColor.RED);
+            bossBar.setTitle("§4§l" + cfg.bossName() + " — VITÓRIA DAS SOMBRAS");
+        }
+
+        World w = dimension.getOrCreate();
+        w.setStorm(true);
+        w.setThundering(true);
+
+        List<Player> everyone = onlinePlayers();
+        voice.play(everyone, I8VoiceManager.VoiceLine.DEFEAT);
+        plugin.getServer().broadcast(Component.text(
+                "§4§l[FINAL RUIM] §cTodas as almas caíram diante de I8... o Vazio venceu."));
+
+        for (Player p : everyone) {
+            p.playSound(p.getLocation(), Sound.ENTITY_WITHER_DEATH, SoundCategory.MASTER, 1.4f, 0.5f);
+            p.showTitle(Title.title(
+                    Component.text("§4§lFINAL RUIM"),
+                    Component.text("§cTodas as almas pertencem agora ao I8..."),
+                    Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(5000), Duration.ofMillis(1200))
+            ));
+        }
+
+        lootSeconds = cfg.defeatScreenSeconds();
+        loopTask = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+            if (lootSeconds <= 0 || onlinePlayers().isEmpty()) {
+                cleanup();
+                return;
+            }
+            for (Player p : onlinePlayers()) {
+                p.sendActionBar(Component.text("§4Retornando em §f" + lootSeconds + "s§4..."));
+            }
+            lootSeconds--;
+        }, 20L, 20L);
+    }
+
     public void removePlayer(Player p, boolean teleportBack) {
-        participants.remove(p.getUniqueId());
+        UUID id = p.getUniqueId();
+        participants.remove(id);
+        fallen.remove(id);
+        restoreGameMode(p);
         if (bossBar != null) bossBar.removePlayer(p);
         if (teleportBack && p.isOnline()) teleportToHub(p);
-        if (participants.isEmpty() && state != State.ENDED) {
-            if (state == State.ACTIVE) {
-                voice.play(onlinePlayers(), I8VoiceManager.VoiceLine.DEFEAT);
+        if (state == State.ACTIVE && aliveCount() <= 0) {
+            if (!onlinePlayers().isEmpty()) {
+                triggerDefeatEnding();
+            } else {
+                cleanup();
             }
+        } else if (participants.isEmpty() && state != State.ENDED) {
             cleanup();
+        }
+    }
+
+    private void restoreGameMode(Player p) {
+        GameMode prev = previousModes.remove(p.getUniqueId());
+        if (prev != null && p.isOnline()) {
+            p.setGameMode(prev);
+        } else if (p.isOnline() && p.getGameMode() == GameMode.SPECTATOR) {
+            p.setGameMode(GameMode.SURVIVAL);
         }
     }
 
@@ -151,11 +289,17 @@ public final class I8BossFight {
         phase = 1;
         ticks = 0;
 
+        // Garante que TODOS os jogadores online estejam na dimensao quando o I8 spawna
+        if (cfg.pullAllPlayers()) {
+            pullAllOnlinePlayers();
+        }
+
         World w = dimension.getOrCreate();
         w.setStorm(false);
         w.setThundering(false);
 
-        List<Player> players = onlinePlayers();
+        List<Player> players = alivePlayers();
+        if (players.isEmpty()) players = onlinePlayers();
         double avgLevel = players.stream().mapToInt(Player::getLevel).average().orElse(cfg.minLevel());
         int extraLevels = (int) Math.max(0, Math.round(avgLevel - cfg.minLevel()));
         int extraPlayers = Math.max(0, players.size() - 1);
@@ -201,8 +345,12 @@ public final class I8BossFight {
 
     private void tickActive() {
         if (state != State.ACTIVE) return;
-        List<Player> players = onlinePlayers();
-        if (players.isEmpty()) { cleanup(); return; }
+        List<Player> players = alivePlayers();
+        if (players.isEmpty()) {
+            if (onlinePlayers().isEmpty()) cleanup();
+            else triggerDefeatEnding();
+            return;
+        }
         if (bossCore == null || bossCore.isDead() || !bossCore.isValid()) {
             onBossDefeated();
             return;
@@ -466,6 +614,14 @@ public final class I8BossFight {
         w.setThundering(false);
 
         List<Player> players = onlinePlayers();
+        // Restaura quem estava como espectador para poder comemorar e pegar o loot!
+        for (Player p : players) {
+            if (fallen.contains(p.getUniqueId())) {
+                restoreGameMode(p);
+                p.teleport(dimension.playerSpawn());
+            }
+        }
+        fallen.clear();
         voice.play(players, I8VoiceManager.VoiceLine.LAST_BREATH);
         Location c = dimension.center();
         w.spawnParticle(Particle.EXPLOSION_EMITTER, c.clone().add(0, 2, 0), 5, 3, 2, 3, 0, null, true);
@@ -556,8 +712,13 @@ public final class I8BossFight {
         clearCrystals();
         clearClones();
         clearMinions();
-        for (Player p : onlinePlayers()) teleportToHub(p);
+        for (Player p : onlinePlayers()) {
+            restoreGameMode(p);
+            teleportToHub(p);
+        }
         participants.clear();
+        fallen.clear();
+        previousModes.clear();
         plugin.onFightEnded(this);
     }
 
@@ -590,6 +751,16 @@ public final class I8BossFight {
         for (UUID id : participants) {
             Player p = plugin.getServer().getPlayer(id);
             if (p != null && p.isOnline()) out.add(p);
+        }
+        return out;
+    }
+
+    private List<Player> alivePlayers() {
+        List<Player> out = new ArrayList<>();
+        for (UUID id : participants) {
+            if (fallen.contains(id)) continue;
+            Player p = plugin.getServer().getPlayer(id);
+            if (p != null && p.isOnline() && !p.isDead()) out.add(p);
         }
         return out;
     }

@@ -22,9 +22,12 @@ public final class I8BossConfig {
 
     private final int minLevel;
     private final int maxPlayers;
+    private final boolean pullAllPlayers;
+    private final boolean pullLateJoiners;
     private final int soloCountdown;
     private final int groupCountdown;
     private final int lootTimeSeconds;
+    private final int defeatScreenSeconds;
 
     private final String bossName;
     private final UUID profileUuid;
@@ -71,10 +74,13 @@ public final class I8BossConfig {
 
         ConfigurationSection entry = cfg.getConfigurationSection("entry");
         minLevel = Math.max(0, intOf(entry, "min-level", 20));
-        maxPlayers = Math.max(1, intOf(entry, "max-players", 6));
+        maxPlayers = Math.max(1, intOf(entry, "max-players", 100));
+        pullAllPlayers = bool(entry, "pull-all-players", true);
+        pullLateJoiners = bool(entry, "pull-late-joiners", true);
         soloCountdown = Math.max(3, intOf(entry, "solo-countdown-seconds", 15));
-        groupCountdown = Math.max(3, intOf(entry, "group-countdown-seconds", 5));
+        groupCountdown = Math.max(3, intOf(entry, "group-countdown-seconds", 10));
         lootTimeSeconds = Math.max(10, intOf(entry, "loot-time-seconds", 45));
+        defeatScreenSeconds = Math.max(3, intOf(entry, "defeat-screen-seconds", 8));
 
         ConfigurationSection boss = cfg.getConfigurationSection("boss");
         bossName = str(boss, "name", "I8, Coro das Almas");
@@ -160,9 +166,12 @@ public final class I8BossConfig {
 
     public int minLevel() { return minLevel; }
     public int maxPlayers() { return maxPlayers; }
+    public boolean pullAllPlayers() { return pullAllPlayers; }
+    public boolean pullLateJoiners() { return pullLateJoiners; }
     public int soloCountdown() { return soloCountdown; }
     public int groupCountdown() { return groupCountdown; }
     public int lootTimeSeconds() { return lootTimeSeconds; }
+    public int defeatScreenSeconds() { return defeatScreenSeconds; }
 
     public String bossName() { return bossName; }
     public UUID profileUuid() { return profileUuid; }

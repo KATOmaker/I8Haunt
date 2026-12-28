@@ -15,7 +15,10 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
@@ -78,11 +81,15 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
     public I8BossConfig cfg() { return cfg; }
     public I8VoiceManager voice() { return voice; }
 
-    /** Puxa um jogador que entrou na Fenda do Vazio para a sala/luta do I8. */
+    /** Puxa um jogador que entrou na Fenda do Vazio (ou todos online, se configurado). */
     void enterThroughPortal(Player p) {
         if (activeFight == null) {
             activeFight = new I8BossFight(this, cfg, dimension, voice, elements, false);
-            activeFight.addPlayer(p);
+            if (cfg.pullAllPlayers()) {
+                activeFight.pullAllOnlinePlayers();
+            } else {
+                activeFight.addPlayer(p);
+            }
             activeFight.beginCountdown();
         } else if (activeFight.containsPlayer(p.getUniqueId())) {
             return;
@@ -118,8 +125,15 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
                 }
                 boolean solo = sub.equals("solo");
                 activeFight = new I8BossFight(this, cfg, dimension, voice, elements, solo);
-                activeFight.addPlayer(p);
-                if (solo) {
+                if (cfg.pullAllPlayers() && !solo) {
+                    activeFight.pullAllOnlinePlayers();
+                } else {
+                    activeFight.addPlayer(p);
+                }
+                if (solo || cfg.pullAllPlayers()) {
+                    if (cfg.pullAllPlayers() && solo) {
+                        activeFight.pullAllOnlinePlayers();
+                    }
                     activeFight.beginCountdown();
                 } else {
                     p.sendMessage("§d[I8Boss] Sala em grupo criada! Outros jogadores podem usar §f/i8boss join§d. Use §f/i8boss start§d para iniciar.");
@@ -150,6 +164,14 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
             }
             case "leave" -> {
                 if (sender instanceof Player p && activeFight != null && activeFight.containsPlayer(p.getUniqueId())) {
+                    if (activeFight.isFallen(p.getUniqueId())
+                            && (activeFight.state() == I8BossFight.State.ACTIVE
+                                || activeFight.state() == I8BossFight.State.COUNTDOWN
+                                || activeFight.state() == I8BossFight.State.DEFEAT)
+                            && !p.hasPermission("i8boss.admin")) {
+                        p.sendMessage("§4§l[I8] §cSua alma está presa no Vazio até o fim da batalha!");
+                        return true;
+                    }
                     activeFight.removePlayer(p, true);
                     p.sendMessage("§e[I8Boss] Voce saiu do Vazio do I8.");
                 }
@@ -300,7 +322,49 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
     public void onDeath(PlayerDeathEvent event) {
         Player p = event.getEntity();
         if (activeFight != null && activeFight.containsPlayer(p.getUniqueId())) {
-            activeFight.removePlayer(p, false);
+            activeFight.onPlayerDied(p);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onRespawn(PlayerRespawnEvent event) {
+        Player p = event.getPlayer();
+        if (activeFight != null && activeFight.isFallen(p.getUniqueId())
+                && (activeFight.state() == I8BossFight.State.ACTIVE
+                    || activeFight.state() == I8BossFight.State.COUNTDOWN
+                    || activeFight.state() == I8BossFight.State.DEFEAT)) {
+            event.setRespawnLocation(activeFight.spectatorSpawn());
+            activeFight.applySpectatorOnRespawn(p);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTeleportLock(PlayerTeleportEvent event) {
+        if (activeFight == null || event.getTo() == null || event.getTo().getWorld() == null) return;
+        I8BossFight.State st = activeFight.state();
+        if (st != I8BossFight.State.ACTIVE && st != I8BossFight.State.COUNTDOWN && st != I8BossFight.State.DEFEAT) return;
+        Player p = event.getPlayer();
+        if (!activeFight.isFallen(p.getUniqueId())) return;
+        // Impede que o espectador caido saia da dimensao antes da batalha terminar
+        if (!event.getTo().getWorld().getName().equals(cfg.dimensionName())) {
+            event.setCancelled(true);
+            p.sendActionBar(net.kyori.adventure.text.Component.text("§4§lSua alma está presa no Vazio até o fim da batalha!"));
+        }
+    }
+
+    @EventHandler
+    public void onJoinDuringFight(PlayerJoinEvent event) {
+        if (activeFight == null || !cfg.pullLateJoiners()) return;
+        I8BossFight.State st = activeFight.state();
+        if (st == I8BossFight.State.ACTIVE || st == I8BossFight.State.COUNTDOWN) {
+            Player joined = event.getPlayer();
+            getServer().getScheduler().runTaskLater(this, () -> {
+                if (joined.isOnline() && activeFight != null
+                        && (activeFight.state() == I8BossFight.State.ACTIVE
+                            || activeFight.state() == I8BossFight.State.COUNTDOWN)) {
+                    activeFight.addLateSpectator(joined);
+                }
+            }, 15L);
         }
     }
 
