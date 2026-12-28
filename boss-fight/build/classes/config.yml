@@ -1,0 +1,79 @@
+# ============================================================
+# I8BossFight v1.0.0 - NAO INSTALAR AINDA NO SERVIDOR
+# Calibrado acima do boss "O Abismo" (870 HP / 24 dmg) do LagLegalMastery.
+# ============================================================
+
+dimension:
+  # Nome da dimensao exclusiva do I8
+  name: "i8_void"
+  # Altura da plataforma principal
+  floor-y: 100
+  # Raio da arena circular (blocos)
+  arena-radius: 34
+  # Para onde os jogadores voltam quando a luta acaba ou usam /i8boss leave
+  return-world: "hub"
+  return-x: 0.5
+  return-y: 117.0
+  return-z: 0.5
+  return-yaw: 0.0
+
+entry:
+  # Nivel minimo recomendado/exigido (estilo LagLegalMastery)
+  min-level: 20
+  max-players: 6
+  solo-countdown-seconds: 15
+  group-countdown-seconds: 5
+  loot-time-seconds: 45
+
+boss:
+  name: "I8, Coro das Almas"
+  # Skin real do I8 (preta com olhos e sorriso vermelhos), assinada pela Mojang
+  profile-uuid: "00000018-0018-4018-8018-000000000018"
+  skin-textures-value: "ewogICJ0aW1lc3RhbXAiIDogMTc4MjE4MDUxMDExMywKICAicHJvZmlsZUlkIiA6ICJjOWZkZjFiMThhZGI0MGE3OTQwMzMyMTg3NThhZDJkMCIsCiAgInByb2ZpbGVOYW1lIiA6ICJfc3BhY2VfODAiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjI5NDgxZTY4YzYwZjhlZmJiNzYwMTJkMzAwMGEyMjdjOGQyMjgzY2I0OGZkNjg5Y2Q5MjJiZmY5OTIxZjcyYSIKICAgIH0KICB9Cn0="
+  skin-textures-signature: "L5sjbqI0blDddqgQxi/mfytaey+xfvZnIaYHT66HkyFRCYafA7o4OVck49aqHqXqVJpZYPuZU70rr5zrha4kaJEqm0H7BO5XBAJFLvt1KiLQ8Ez3vVVshQO//9dg5x8vW75+F9otqu/kBKtW95rzJ5ixuD3IB3OdPvAiLd901drxMjJ8oCVLjvmXFvdwvsMjTZhP1UIRYj+htkJLXDU7jiFWBQtFvOo0wNncNeSfU2018R5+m7l3hrC4krspaz4CJo+TV+/dQLzf00SnaFeDtIirOa4tyyzTxd2+F0RWRXWuhifirutMvt7esUs2G8M69EMfPTNdI+yzZzwMSixbqxaXwMLjjeAHyv8UsGZcqantzHxa11aBKbI2F9nplGBYwedXpO+WwpQ+3T0ma1X6JiF9PR2KiRmx8cKbIbFvf7tah7IfC1x6sIXDGUZoIMppIxuR5tB8yP+CCAjqJF/EbMmZQLnxc/8lW5n8hvfpqXa1bJzmHVdRS/XOZi3qnyCjs9VwR+ET6ZdvTB5aX3dKIKVNqsfTEFaxeYbtg6k/u0jv7JBzrRqnb/Bglc9ixzA/wzT10q0P25HpuP7JvD9sgFtBirXQUVLJkodAO/54spvH/7v5azibd0234VNPLro+llmkaJls/aECPVKaCxX7lCeXpJmj1qYy3khwWJnfm4o="
+  # HP base para 1 jogador (acima de O Abismo = 870)
+  base-health: 1800
+  # +50% HP por jogador extra (mesma regra do LagLegalMastery)
+  health-per-extra-player: 0.50
+  # Escalonamento por nivel acima de entry.min-level (mesma regra do LagLegalMastery)
+  health-per-level: 0.02
+  damage-per-level: 0.01
+  # Dano base por fase
+  damage-phase-1: 16
+  damage-phase-2: 22
+  damage-phase-3: 28
+  # Escala visual do boss
+  scale-phase-1: 1.35
+  scale-phase-2: 1.65
+  scale-phase-3: 2.00
+  # Thresholds de troca de fase (iguais ao VanillaBosses: 66% e 33%)
+  phase-2-threshold: 0.66
+  phase-3-threshold: 0.33
+  enrage-threshold: 0.15
+  # XP concedido ao vencer
+  reward-xp: 2500
+
+loot:
+  rolls: 8
+  # Formato: "material min max weight"
+  table:
+    - "netherite_ingot 2 4 20"
+    - "diamond_block 3 6 25"
+    - "enchanted_golden_apple 2 4 18"
+    - "heavy_core 1 2 12"
+    - "totem_of_undying 1 2 15"
+    - "echo_shard 8 16 20"
+    - "nether_star 1 2 12"
+    - "elytra 1 1 6"
+    - "netherite_upgrade_smithing_template 2 3 15"
+    - "experience_bottle 48 64 20"
+
+voice:
+  # Prefixo no resource pack: assets/i8boss/sounds/voice/<id>.ogg
+  enabled: true
+  namespace: "i8boss"
+  volume: 1.0
+  subtitles-in-chat: true
+  subtitles-in-actionbar: true
+  # Se true, mostra tambem um pequeno title nas falas mais marcantes
+  dramatic-titles: true

@@ -1,0 +1,18 @@
+name: I8BossFight
+version: 1.0.0
+main: laglegal.i8boss.I8BossPlugin
+api-version: '26.3'
+description: Boss fight epica do I8 em dimensao propria (3 fases, 4 elementos, clones, raids e dublagem customizada).
+author: LagLegal
+permissions:
+  i8boss.play:
+    description: Permite entrar na sala e lutar contra o I8.
+    default: true
+  i8boss.admin:
+    description: Permite administrar, testar fases e parar a boss fight do I8.
+    default: op
+commands:
+  i8boss:
+    description: Comandos da boss fight do I8.
+    usage: /<command> [solo|group|join|start|leave|arena|status|phase <1|2|3>|stop|reload]
+    permission: i8boss.play

@@ -7,23 +7,24 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * As 10 formas de manifestacao do I8.
  * Ordem = ordem de desbloqueio conforme o nivel de XP do jogador alvo:
- *   nivel  1-10  -> 2 formas (indices 0..1)
+ *   nivel  0-10  -> 2 formas (indices 0..1)
  *   nivel 11-20  -> 4 formas (indices 0..3)
  *   nivel 21-30  -> 6 formas (indices 0..5)
  *   nivel 31-40  -> 8 formas (indices 0..7)
  *   nivel 41+    -> 10 formas (indices 0..9)
  *
  * Todas as formas sao estritamente visuais: nenhuma interage com o mundo ou jogadores.
+ * Todas agora emitem particulas forcadas (visiveis de longe) e som audivel.
  */
 public enum HauntForm {
 
-    SOLITARY("solitario", "I8 solitario, parado, sem efeito", BloodStyle.NONE,
-            false, false, false, new Offset[]{
+    SOLITARY("solitario", "I8 solitario, parado, com nevoa sutil e som ambiente", BloodStyle.DRIP,
+            true, false, false, new Offset[]{
                     new Offset(0, 0, 0, Pose.STANDING)
             }),
 
     FIVE_IN_A_ROW("cinco_em_fila", "5 I8 lado a lado em uma fila", BloodStyle.DRIP,
-            false, false, false, new Offset[]{
+            true, false, false, new Offset[]{
                     new Offset(0, 0, -2, Pose.STANDING),
                     new Offset(0, 0, -1, Pose.STANDING),
                     new Offset(0, 0, 0, Pose.STANDING),
@@ -36,26 +37,26 @@ public enum HauntForm {
                     new Offset(0, 0, 0, Pose.STANDING)
             }),
 
-    TWIN_SHADOWS("ge_meos", "2 I8 assimétricos, um em pé e um agachado", BloodStyle.DRIP,
-            false, false, false, new Offset[]{
+    TWIN_SHADOWS("ge_meos", "2 I8 assimetricos, um em pe e um agachado", BloodStyle.DRIP,
+            true, false, false, new Offset[]{
                     new Offset(0, 0, -1, Pose.STANDING),
                     new Offset(0, 0, 1, Pose.SNEAKING)
             }),
 
     BLOOD_PILLAR("pilar_de_sangue", "1 I8 dentro de uma coluna de poeira vermelha", BloodStyle.COLUMN,
-            false, true, false, new Offset[]{
+            true, true, false, new Offset[]{
                     new Offset(0, 0, 0, Pose.STANDING)
             }),
 
-    SILENT_TRIANGLE("triangulo_silencioso", "3 I8 em triangulo, névoa de sangue, sem som", BloodStyle.MIST,
-            false, false, false, new Offset[]{
+    SILENT_TRIANGLE("triangulo_silencioso", "3 I8 em triangulo, nevoa de sangue e som sutil", BloodStyle.MIST,
+            true, false, false, new Offset[]{
                     new Offset(-1, 0, 0, Pose.STANDING),
                     new Offset(1, 0, -1.5, Pose.STANDING),
                     new Offset(1, 0, 1.5, Pose.STANDING)
             }),
 
     CROSS_FORMATION("cruz_flutuante", "4 I8 em cruz mais 1 flutuando acima, chuva de sangue", BloodStyle.RAIN,
-            true, false, false, new Offset[]{
+            true, true, false, new Offset[]{
                     new Offset(0, 0, 0, Pose.STANDING),
                     new Offset(1, 0, 0, Pose.STANDING),
                     new Offset(-1, 0, 0, Pose.STANDING),
@@ -64,12 +65,12 @@ public enum HauntForm {
             }),
 
     GLITCH("pisca_pisca", "1 I8 piscando (aparece/desaparece) com som seco", BloodStyle.GLITCH,
-            true, false, true, new Offset[]{
+            true, true, true, new Offset[]{
                     new Offset(0, 0, 0, Pose.STANDING)
             }),
 
-    BLOOD_CIRCLE("circulo_de_sangue", "6 I8 em círculo com poeira vermelha orbitando", BloodStyle.ORBIT,
-            false, true, false, circleOffsets(6, 3.0)),
+    BLOOD_CIRCLE("circulo_de_sangue", "6 I8 em circulo com poeira vermelha orbitando", BloodStyle.ORBIT,
+            true, true, false, circleOffsets(6, 3.0)),
 
     PHANTOM_PROCESSION("procissao", "8 I8 em duas fileiras, sangue denso + som pesado", BloodStyle.HEAVY,
             true, true, false, new Offset[]{
@@ -113,6 +114,18 @@ public enum HauntForm {
             arr[i] = new Offset(Math.cos(angle) * radius, 0, Math.sin(angle) * radius, Pose.STANDING);
         }
         return arr;
+    }
+
+    /** Busca uma forma pelo nome interno (case-insensitive). */
+    public static HauntForm byKey(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String needle = raw.trim().toLowerCase();
+        for (HauntForm form : values()) {
+            if (form.key.equalsIgnoreCase(needle) || form.name().equalsIgnoreCase(needle)) {
+                return form;
+            }
+        }
+        return null;
     }
 
     /** Quantas formas estao liberadas para determinado nivel de XP. */

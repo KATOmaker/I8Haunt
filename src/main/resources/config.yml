@@ -1,21 +1,21 @@
 # ============================================================
-# I8Haunt v1.0.0 - configuracao
+# I8Haunt v1.2.0 - configuracao
 # Tudo aqui e 100% visual/client-side: nenhuma alteracao no mundo,
 # nenhuma interacao com jogadores, nenhum dano, nenhum drop.
 # ============================================================
 
 entity:
-  # Nick da entidade (nome customizado e nome do perfil)
+  # Nick da entidade (nome customizado e nome do perfil no TAB)
   name: "I8"
   # Mostrar o nick "I8" acima da cabeca quando o jogador avistar
   show-name: true
-  # UUID do perfil usado como base da skin (perfil Mojang "i8")
-  profile-uuid: "742408728da244fb9d5acae51ab2dc39"
-  # Propriedade "textures" (base64) da skin enviada / perfil Mojang "i8"
-  # Contem a SKIN idêntica a imagem enviada (64x64), sem depender de lookup online.
-  skin-textures-value: "ewogICJ0aW1lc3RhbXAiIDogMTc5ODQ2MDIyNDgxOCwKICAicHJvZmlsZUlkIiA6ICI3NDI0MDg3MjhkYTI0NGZiOWQ1YWNhZTUxYWIyZGMzOSIsCiAgInByb2ZpbGVOYW1lIiA6ICJpOCIsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9hYjNmZDMyNjlkYjg5ZWQ0YzViMzMwNzc5MTEyZmUyNDBiYzliYTUxN2FlNDIxMmVjZWU4ZjQ2ODlkNTQzNzY2IgogICAgfSwKICAgICJDQVBFIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9lN2RmZWExNmRjODNjOTdkZjAxYTEyZmFiYmQxMjE2MzU5YzBjZDBlYTQyZjk5OTliNmU5N2M1ODQ5NjNlOTgwIgogICAgfQogIH0KfQ=="
-  skin-textures-signature: ""
-  # Partes de skin visíveis
+  # UUID unico do fantasma (nao colide com jogadores reais)
+  profile-uuid: "00000018-0018-4018-8018-000000000018"
+  # Skin real do I8 (preta com olhos e sorriso vermelhos), ASSINADA pela Mojang (via MineSkin).
+  # 100% identica a i8-skin.png, sem depender de internet em tempo de execucao.
+  skin-textures-value: "ewogICJ0aW1lc3RhbXAiIDogMTc4MjE4MDUxMDExMywKICAicHJvZmlsZUlkIiA6ICJjOWZkZjFiMThhZGI0MGE3OTQwMzMyMTg3NThhZDJkMCIsCiAgInByb2ZpbGVOYW1lIiA6ICJfc3BhY2VfODAiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjI5NDgxZTY4YzYwZjhlZmJiNzYwMTJkMzAwMGEyMjdjOGQyMjgzY2I0OGZkNjg5Y2Q5MjJiZmY5OTIxZjcyYSIKICAgIH0KICB9Cn0="
+  skin-textures-signature: "L5sjbqI0blDddqgQxi/mfytaey+xfvZnIaYHT66HkyFRCYafA7o4OVck49aqHqXqVJpZYPuZU70rr5zrha4kaJEqm0H7BO5XBAJFLvt1KiLQ8Ez3vVVshQO//9dg5x8vW75+F9otqu/kBKtW95rzJ5ixuD3IB3OdPvAiLd901drxMjJ8oCVLjvmXFvdwvsMjTZhP1UIRYj+htkJLXDU7jiFWBQtFvOo0wNncNeSfU2018R5+m7l3hrC4krspaz4CJo+TV+/dQLzf00SnaFeDtIirOa4tyyzTxd2+F0RWRXWuhifirutMvt7esUs2G8M69EMfPTNdI+yzZzwMSixbqxaXwMLjjeAHyv8UsGZcqantzHxa11aBKbI2F9nplGBYwedXpO+WwpQ+3T0ma1X6JiF9PR2KiRmx8cKbIbFvf7tah7IfC1x6sIXDGUZoIMppIxuR5tB8yP+CCAjqJF/EbMmZQLnxc/8lW5n8hvfpqXa1bJzmHVdRS/XOZi3qnyCjs9VwR+ET6ZdvTB5aX3dKIKVNqsfTEFaxeYbtg6k/u0jv7JBzrRqnb/Bglc9ixzA/wzT10q0P25HpuP7JvD9sgFtBirXQUVLJkodAO/54spvH/7v5azibd0234VNPLro+llmkaJls/aECPVKaCxX7lCeXpJmj1qYy3khwWJnfm4o="
+  # Partes de skin visiveis
   cape: false
   jacket: true
   hats: true
@@ -43,10 +43,24 @@ placement:
   # Mundos onde o I8 pode aparecer
   allowed-worlds:
     - "world"
-  # Distancia minima 3D de QUALQUER jogador online (100% das vezes)
+  # Distancia minima 3D de QUALQUER jogador online nas aparicoes NORMAIS (longe)
+  # Pode ser ajustada em jogo com: /i8haunt distance <min> <max>
   min-distance-from-any-player: 48
-  # Distancia maxima do jogador alvo (para aparecer "de longe", mas visivel)
+  # Distancia maxima do jogador alvo nas aparicoes NORMAIS (longe)
   max-distance-from-target: 96
+  # Aparicao RARA de perto (para dar susto mesmo ao lado ou atras do jogador!)
+  # Pode ser ajustada em jogo com: /i8haunt distance close <min> <max> [chance]
+  close-spawn:
+    enabled: true
+    # Chance de uma manifestacao ser de perto (0.18 = 18% -> raro, susto ocasional!)
+    chance: 0.18
+    # Distancia minima e maxima do jogador alvo no modo susto (blocos)
+    min-distance: 2.0
+    max-distance: 10.0
+    # Tenta aparecer atras/ao lado do jogador para ele levar um susto ao virar
+    prefer-behind: true
+    # Pequena carencia (ticks, 20 ticks = 1s) antes de sumir ao olhar no susto de perto
+    sight-grace-ticks: 6
   # Exige linha de visao livre entre o alvo e o local do aparecimento
   require-line-of-sight: true
   # Cone de visao (graus) usado para detectar que o jogador "viu" o I8
@@ -64,23 +78,60 @@ atmosphere:
 particles:
   enabled: true
   # Cor vermelho-sangue (R, G, B)
-  color-rgb: [145, 0, 0]
-  # Multiplicador de quantidade de particulas (0.0 a 2.0)
-  density: 1.0
+  color-rgb: [165, 0, 0]
+  # Multiplicador de quantidade de particulas (0.0 a 3.0)
+  density: 1.3
+  # Tamanho da particula Dust (visivel mesmo a 48-96 blocos com force=true)
+  size: 2.0
 
 sound:
   enabled: true
-  # Som sutil quando a manifestacao aparece (tocados apenas no jogador, client-side)
+  # Som quando a manifestacao aparece (tocado na posicao do jogador alvo, client-side)
   spawn-sound: "AMBIENT_CAVE"
-  spawn-volume: 0.35
-  spawn-pitch: 0.80
+  spawn-volume: 0.90
+  spawn-pitch: 0.65
   # Som ao sumir (quando o jogador avista)
   vanish-sound: "ENTITY_ENDERMAN_TELEPORT"
-  vanish-volume: 0.55
-  vanish-pitch: 0.70
-  # Som additional para formas mais bizarras (nivel alto)
+  vanish-volume: 1.0
+  vanish-pitch: 0.60
+  # Som adicional para formas mais bizarras (nivel alto)
   heavy-sound: "ENTITY_WARDEN_HEARTBEAT"
-  heavy-volume: 0.30
+  heavy-volume: 0.85
+  # Som sutil quando o fantasma "I8 entrou no jogo" aparece no TAB
+  join-sound-enabled: true
+  join-sound: "AMBIENT_CAVE"
+  join-sound-volume: 0.70
+  join-sound-pitch: 0.55
+
+tab-ghost:
+  # Mostrar o jogador fantasma "I8" na lista do TAB (com a skin real!)
+  enabled: true
+  # Nome exibido no TAB (aceita codigos de cor com &)
+  display-name: "I8"
+  # Latencia (ping em ms) mostrada no TAB
+  latency: 666
+  # Quantos segundos o I8 continua no TAB depois de sumir antes de "sair do jogo"
+  linger-seconds: 20
+  # De vez em quando o I8 entra/sai so no TAB e no chat, mesmo sem aparecer no mapa
+  random-presence-enabled: true
+  random-min-minutes: 45
+  random-max-minutes: 120
+  random-duration-seconds: 45
+
+messages:
+  # Mensagens falsas no chat quando o I8 entra/sai do TAB (estilo vanilla amarelo &e)
+  enabled: true
+  join:
+    - "&eI8 entrou no jogo"
+  leave:
+    - "&eI8 saiu do jogo"
+  # Chance de soltar uma mensagem misteriosa logo depois de entrar
+  ambient-enabled: true
+  ambient-chance: 0.35
+  ambient:
+    - "&8<I8> ..."
+    - "&8<I8> estou vendo voce"
+    - "&8<I8> nao olhe para tras"
 
 general:
   debug: false

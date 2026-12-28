@@ -1,0 +1,1 @@
+Coloque aqui os 24 arquivos .ogg listados em ../../ROTEIRO_DUBLAGEM.md (formato Vorbis .ogg, 44.1 kHz).
