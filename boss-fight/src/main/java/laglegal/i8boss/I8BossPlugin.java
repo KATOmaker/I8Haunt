@@ -39,6 +39,7 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
     private VoidDimension dimension;
     private I8VoiceManager voice;
     private I8BossElements elements;
+    private VoidPortalManager portalManager;
     private I8BossFight activeFight;
 
     @Override
@@ -49,11 +50,16 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
             getCommand("i8boss").setTabCompleter(this);
         }
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(portalManager, this);
+        if (cfg.portalEnabled()) {
+            portalManager.registerRecipe();
+        }
         getLogger().info("I8BossFight v" + getPluginMeta().getVersion() + " ativado (dimensao: " + cfg.dimensionName() + ").");
     }
 
     @Override
     public void onDisable() {
+        if (portalManager != null) portalManager.closePortal();
         if (activeFight != null) activeFight.cleanup();
         getLogger().info("I8BossFight desativado.");
     }
@@ -64,9 +70,26 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
         dimension = new VoidDimension(this, cfg);
         voice = new I8VoiceManager(cfg);
         elements = new I8BossElements(this);
+        if (portalManager == null) {
+            portalManager = new VoidPortalManager(this, cfg);
+        }
     }
 
     public I8BossConfig cfg() { return cfg; }
+    public I8VoiceManager voice() { return voice; }
+
+    /** Puxa um jogador que entrou na Fenda do Vazio para a sala/luta do I8. */
+    void enterThroughPortal(Player p) {
+        if (activeFight == null) {
+            activeFight = new I8BossFight(this, cfg, dimension, voice, elements, false);
+            activeFight.addPlayer(p);
+            activeFight.beginCountdown();
+        } else if (activeFight.containsPlayer(p.getUniqueId())) {
+            return;
+        } else if (!activeFight.addPlayer(p)) {
+            p.sendActionBar(net.kyori.adventure.text.Component.text("§cA Fenda está cheia ou a luta já começou!"));
+        }
+    }
 
     void onFightEnded(I8BossFight fight) {
         if (activeFight == fight) activeFight = null;
@@ -132,6 +155,34 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
                 }
                 return true;
             }
+            case "seal" -> {
+                if (!sender.hasPermission("i8boss.admin")) return true;
+                Player target = args.length > 1
+                        ? getServer().getPlayerExact(args[1])
+                        : (sender instanceof Player pl ? pl : null);
+                if (target == null) {
+                    sender.sendMessage("§c[I8Boss] Jogador nao encontrado.");
+                    return true;
+                }
+                target.getInventory().addItem(portalManager.createSealItem(1));
+                sender.sendMessage("§a[I8Boss] Selo do I8 entregue para " + target.getName() + ".");
+                return true;
+            }
+            case "portal" -> {
+                if (!sender.hasPermission("i8boss.admin") || !(sender instanceof Player p)) return true;
+                portalManager.openPortal(p.getLocation().add(0, 0.5, 0), p);
+                return true;
+            }
+            case "info" -> {
+                sender.sendMessage("§5§l[I8Boss] Como chegar na dimensao do I8 (pós-Ender Dragon):");
+                sender.sendMessage("§e1. §fCrafte o §4Selo do I8§f:");
+                sender.sendMessage("§7   [Echo Shard] [Elytra] [Echo Shard]");
+                sender.sendMessage("§7   [Dragon Breath] [Nether Star] [Dragon Breath]");
+                sender.sendMessage("§7   [Shulker Shell] [Netherite Ingot] [Shulker Shell]");
+                sender.sendMessage("§e2. §fColoque um §dOvo do Dragão §fsobre §5Obsidiana Chorona §fe §f4 Hastes do End §fou §bLanternas de Alma §fa 2 blocos (N/S/L/O).");
+                sender.sendMessage("§e3. §fClique com botão direito no Ovo segurando o Selo para abrir a §5Fenda do Vazio§f!");
+                return true;
+            }
             case "arena" -> {
                 if (!sender.hasPermission("i8boss.admin")) return true;
                 dimension.buildArena(dimension.getOrCreate());
@@ -182,7 +233,7 @@ public final class I8BossPlugin extends JavaPlugin implements Listener, CommandE
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            for (String s : List.of("solo", "group", "join", "start", "leave", "status", "arena", "phase", "stop", "reload")) {
+            for (String s : List.of("info", "solo", "group", "join", "start", "leave", "status", "seal", "portal", "arena", "phase", "stop", "reload")) {
                 if (s.startsWith(args[0].toLowerCase(Locale.ROOT))) out.add(s);
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("phase")) {

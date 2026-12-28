@@ -1,4 +1,5 @@
 {
+  "voice.portal_open": { "category": "voice", "sounds": [{ "name": "i8boss:voice/portal_open", "stream": true }] },
   "voice.intro_1": { "category": "voice", "sounds": [{ "name": "i8boss:voice/intro_1", "stream": true }] },
   "voice.intro_2": { "category": "voice", "sounds": [{ "name": "i8boss:voice/intro_2", "stream": true }] },
   "voice.elem_lightning": { "category": "voice", "sounds": [{ "name": "i8boss:voice/elem_lightning", "stream": false }] },

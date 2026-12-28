@@ -1,6 +1,7 @@
 # ============================================================
-# I8BossFight v1.0.0 - NAO INSTALAR AINDA NO SERVIDOR
-# Calibrado acima do boss "O Abismo" (870 HP / 24 dmg) do LagLegalMastery.
+# I8BossFight v1.1.0 - NAO INSTALAR AINDA NO SERVIDOR
+# Boss FINAL pos-Ender Dragon! Calibrado ACIMA do Ender Dragon buffado
+# (~400-1000 HP no VanillaBosses) e acima de O Abismo (870 HP / 24 dmg).
 # ============================================================
 
 dimension:
@@ -31,17 +32,20 @@ boss:
   profile-uuid: "00000018-0018-4018-8018-000000000018"
   skin-textures-value: "ewogICJ0aW1lc3RhbXAiIDogMTc4MjE4MDUxMDExMywKICAicHJvZmlsZUlkIiA6ICJjOWZkZjFiMThhZGI0MGE3OTQwMzMyMTg3NThhZDJkMCIsCiAgInByb2ZpbGVOYW1lIiA6ICJfc3BhY2VfODAiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjI5NDgxZTY4YzYwZjhlZmJiNzYwMTJkMzAwMGEyMjdjOGQyMjgzY2I0OGZkNjg5Y2Q5MjJiZmY5OTIxZjcyYSIKICAgIH0KICB9Cn0="
   skin-textures-signature: "L5sjbqI0blDddqgQxi/mfytaey+xfvZnIaYHT66HkyFRCYafA7o4OVck49aqHqXqVJpZYPuZU70rr5zrha4kaJEqm0H7BO5XBAJFLvt1KiLQ8Ez3vVVshQO//9dg5x8vW75+F9otqu/kBKtW95rzJ5ixuD3IB3OdPvAiLd901drxMjJ8oCVLjvmXFvdwvsMjTZhP1UIRYj+htkJLXDU7jiFWBQtFvOo0wNncNeSfU2018R5+m7l3hrC4krspaz4CJo+TV+/dQLzf00SnaFeDtIirOa4tyyzTxd2+F0RWRXWuhifirutMvt7esUs2G8M69EMfPTNdI+yzZzwMSixbqxaXwMLjjeAHyv8UsGZcqantzHxa11aBKbI2F9nplGBYwedXpO+WwpQ+3T0ma1X6JiF9PR2KiRmx8cKbIbFvf7tah7IfC1x6sIXDGUZoIMppIxuR5tB8yP+CCAjqJF/EbMmZQLnxc/8lW5n8hvfpqXa1bJzmHVdRS/XOZi3qnyCjs9VwR+ET6ZdvTB5aX3dKIKVNqsfTEFaxeYbtg6k/u0jv7JBzrRqnb/Bglc9ixzA/wzT10q0P25HpuP7JvD9sgFtBirXQUVLJkodAO/54spvH/7v5azibd0234VNPLro+llmkaJls/aECPVKaCxX7lCeXpJmj1qYy3khwWJnfm4o="
-  # HP base para 1 jogador (acima de O Abismo = 870)
-  base-health: 1800
-  # +50% HP por jogador extra (mesma regra do LagLegalMastery)
-  health-per-extra-player: 0.50
-  # Escalonamento por nivel acima de entry.min-level (mesma regra do LagLegalMastery)
-  health-per-level: 0.02
-  damage-per-level: 0.01
-  # Dano base por fase
-  damage-phase-1: 16
-  damage-phase-2: 22
-  damage-phase-3: 28
+  # HP base para 1 jogador (acima do Ender Dragon buffado e de O Abismo)
+  base-health: 2600
+  # +55% HP por jogador extra
+  health-per-extra-player: 0.55
+  # Escalonamento por nivel acima de entry.min-level
+  health-per-level: 0.025
+  damage-per-level: 0.015
+  # Armadura e tenacidade para resistir a Sharpness 10 / Breach 6
+  armor: 14
+  armor-toughness: 8
+  # Dano base por fase (mais forte que o Ender Dragon e o Warden)
+  damage-phase-1: 20
+  damage-phase-2: 28
+  damage-phase-3: 36
   # Escala visual do boss
   scale-phase-1: 1.35
   scale-phase-2: 1.65
@@ -77,3 +81,13 @@ voice:
   subtitles-in-actionbar: true
   # Se true, mostra tambem um pequeno title nas falas mais marcantes
   dramatic-titles: true
+
+portal:
+  # Ritual pos-Ender Dragon: craft do Selo do I8 + Ovo do Dragao sobre Obsidiana Chorona
+  enabled: true
+  # Tempo que a Fenda do Vazio fica aberta (segundos)
+  duration-seconds: 60
+  # Consome o Selo do I8 ao abrir a Fenda
+  consume-seal: true
+  # Preserva o Ovo do Dragao por padrao (false = nao perde o ovo unico do servidor!)
+  consume-dragon-egg: false

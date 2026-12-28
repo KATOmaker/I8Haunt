@@ -177,7 +177,9 @@ public final class I8BossFight {
             setAttr(sk, Attribute.MAX_HEALTH, maxHp);
             sk.setHealth(maxHp);
             setAttr(sk, Attribute.ATTACK_DAMAGE, currentDamage);
-            setAttr(sk, Attribute.MOVEMENT_SPEED, 0.32);
+            setAttr(sk, Attribute.ARMOR, cfg.armor());
+            setAttr(sk, Attribute.ARMOR_TOUGHNESS, cfg.armorToughness());
+            setAttr(sk, Attribute.MOVEMENT_SPEED, 0.34);
             setAttr(sk, Attribute.KNOCKBACK_RESISTANCE, 0.85);
             setAttr(sk, Attribute.FOLLOW_RANGE, 64.0);
         });

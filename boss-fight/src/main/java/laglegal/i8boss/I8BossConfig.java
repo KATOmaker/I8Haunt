@@ -34,6 +34,8 @@ public final class I8BossConfig {
     private final double healthPerExtraPlayer;
     private final double healthPerLevel;
     private final double damagePerLevel;
+    private final double armor;
+    private final double armorToughness;
     private final double damageP1, damageP2, damageP3;
     private final double scaleP1, scaleP2, scaleP3;
     private final double phase2Threshold;
@@ -50,6 +52,11 @@ public final class I8BossConfig {
     private final boolean subtitlesInChat;
     private final boolean subtitlesInActionbar;
     private final boolean dramaticTitles;
+
+    private final boolean portalEnabled;
+    private final int portalDurationSeconds;
+    private final boolean consumeSeal;
+    private final boolean consumeDragonEgg;
 
     public I8BossConfig(FileConfiguration cfg) {
         ConfigurationSection dim = cfg.getConfigurationSection("dimension");
@@ -74,13 +81,15 @@ public final class I8BossConfig {
         profileUuid = parseUuid(str(boss, "profile-uuid", "00000018-0018-4018-8018-000000000018"));
         skinValue = str(boss, "skin-textures-value", "");
         skinSignature = str(boss, "skin-textures-signature", "");
-        baseHealth = Math.max(100.0, doubleOf(boss, "base-health", 1800.0));
-        healthPerExtraPlayer = Math.max(0.0, doubleOf(boss, "health-per-extra-player", 0.50));
-        healthPerLevel = Math.max(0.0, doubleOf(boss, "health-per-level", 0.02));
-        damagePerLevel = Math.max(0.0, doubleOf(boss, "damage-per-level", 0.01));
-        damageP1 = Math.max(2.0, doubleOf(boss, "damage-phase-1", 16.0));
-        damageP2 = Math.max(2.0, doubleOf(boss, "damage-phase-2", 22.0));
-        damageP3 = Math.max(2.0, doubleOf(boss, "damage-phase-3", 28.0));
+        baseHealth = Math.max(100.0, doubleOf(boss, "base-health", 2600.0));
+        healthPerExtraPlayer = Math.max(0.0, doubleOf(boss, "health-per-extra-player", 0.55));
+        healthPerLevel = Math.max(0.0, doubleOf(boss, "health-per-level", 0.025));
+        damagePerLevel = Math.max(0.0, doubleOf(boss, "damage-per-level", 0.015));
+        armor = Math.max(0.0, doubleOf(boss, "armor", 14.0));
+        armorToughness = Math.max(0.0, doubleOf(boss, "armor-toughness", 8.0));
+        damageP1 = Math.max(2.0, doubleOf(boss, "damage-phase-1", 20.0));
+        damageP2 = Math.max(2.0, doubleOf(boss, "damage-phase-2", 28.0));
+        damageP3 = Math.max(2.0, doubleOf(boss, "damage-phase-3", 36.0));
         scaleP1 = Math.max(0.8, doubleOf(boss, "scale-phase-1", 1.35));
         scaleP2 = Math.max(0.8, doubleOf(boss, "scale-phase-2", 1.65));
         scaleP3 = Math.max(0.8, doubleOf(boss, "scale-phase-3", 2.00));
@@ -120,6 +129,12 @@ public final class I8BossConfig {
         subtitlesInChat = bool(voice, "subtitles-in-chat", true);
         subtitlesInActionbar = bool(voice, "subtitles-in-actionbar", true);
         dramaticTitles = bool(voice, "dramatic-titles", true);
+
+        ConfigurationSection portal = cfg.getConfigurationSection("portal");
+        portalEnabled = bool(portal, "enabled", true);
+        portalDurationSeconds = Math.max(15, intOf(portal, "duration-seconds", 60));
+        consumeSeal = bool(portal, "consume-seal", true);
+        consumeDragonEgg = bool(portal, "consume-dragon-egg", false);
     }
 
     private static String str(ConfigurationSection s, String k, String d) {
@@ -157,6 +172,8 @@ public final class I8BossConfig {
     public double healthPerExtraPlayer() { return healthPerExtraPlayer; }
     public double healthPerLevel() { return healthPerLevel; }
     public double damagePerLevel() { return damagePerLevel; }
+    public double armor() { return armor; }
+    public double armorToughness() { return armorToughness; }
     public double damageP1() { return damageP1; }
     public double damageP2() { return damageP2; }
     public double damageP3() { return damageP3; }
@@ -177,4 +194,9 @@ public final class I8BossConfig {
     public boolean subtitlesInChat() { return subtitlesInChat; }
     public boolean subtitlesInActionbar() { return subtitlesInActionbar; }
     public boolean dramaticTitles() { return dramaticTitles; }
+
+    public boolean portalEnabled() { return portalEnabled; }
+    public int portalDurationSeconds() { return portalDurationSeconds; }
+    public boolean consumeSeal() { return consumeSeal; }
+    public boolean consumeDragonEgg() { return consumeDragonEgg; }
 }

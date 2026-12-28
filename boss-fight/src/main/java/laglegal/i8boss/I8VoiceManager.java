@@ -16,6 +16,7 @@ import java.util.Collection;
 public final class I8VoiceManager {
 
     public enum VoiceLine {
+        PORTAL_OPEN("portal_open", "§5§l[I8] §dVocês quebraram o último selo... o Ovo do Dragão ecoou até nós.", true),
         INTRO_1("intro_1", "§8§l[I8] §7Vocês... finalmente ousaram entrar no nosso silêncio.", true),
         INTRO_2("intro_2", "§4§l[I8] §cNós observávamos de longe. Agora... não há mais para onde olhar.", true),
         ELEM_LIGHTNING("elem_lightning", "§b§l[I8] §3Os céus partem por nós!", false),

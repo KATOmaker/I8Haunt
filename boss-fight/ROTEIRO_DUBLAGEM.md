@@ -24,6 +24,7 @@ No **Audacity**, **Reaper**, **FL Studio** ou **Adobe Audition**:
 
 | Arquivo `.ogg` | Gatilho | Interpretação / Emoção | Fala Exata |
 |---|---|---|---|
+| `portal_open.ogg` | Ao usar o **Selo do I8** no **Ovo do Dragão** e abrir a Fenda do Vazio | Sombrio, monumental, eco longo anunciando o despertar | *"Vocês quebraram o último selo... o Ovo do Dragão ecoou até nós."* |
 | `intro_1.ogg` | Logo que a contagem termina | Lento, quase um sussurro coral ecoando no vazio | *"Vocês... finalmente ousaram entrar no nosso silêncio."* |
 | `intro_2.ogg` | ~3,5s depois da `intro_1` (trovão) | Mais pesado, ameaçador, todas as vozes crescendo | *"Nós observávamos de longe. Agora... não há mais para onde olhar."* |
 | `elem_lightning.ogg` | Ataque ⚡ Tempestade Elétrica | Frio, eco metálico, seco | *"Os céus partem por nós!"* |
@@ -73,4 +74,4 @@ No **Audacity**, **Reaper**, **FL Studio** ou **Adobe Audition**:
 ---
 
 ## 📦 Como enviar os áudios depois
-Quando gravar os `.ogg`, basta colocar em `boss-fight/resource-pack-template/assets/i8boss/sounds/voice/` (ou me enviar aqui) que eu empacoto tudo, atualizo o `SHA-1` e configuro o envio automático do Resource Pack no servidor!
+Quando gravar os 25 `.ogg`, basta colocar em `boss-fight/resource-pack-template/assets/i8boss/sounds/voice/` (ou me enviar aqui) que eu empacoto tudo, atualizo o `SHA-1` e configuro o envio automático do Resource Pack no servidor!

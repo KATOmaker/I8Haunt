@@ -1,12 +1,26 @@
-# I8BossFight v1.0.0 — Boss Fight Oficial do **I8**
+# I8BossFight v1.1.0 — Boss Fight Oficial do **I8** (Pós-Ender Dragon)
 
 > **⚠️ NÃO instalado no servidor ainda.** Este módulo está pronto no GitHub para revisão, testes futuros e inclusão dos áudios de dublagem.
 
-## Baseado no `LagLegalMastery`
-Calibrado diretamente acima do boss final atual do servidor (**O Abismo**, `870 HP / 24 dmg`), mantendo a mesma lógica de sala, progressão e escalonamento:
-- **HP base**: `1800` (`+50%` por jogador extra, `+2%` por nível médio acima de 20)
-- **Dano por fase**: `16` (F1) → `22` (F2) → `28` (F3) (`+1%` por nível acima de 20)
-- **Fases em 66% e 33% HP** (mesmo padrão de `VanillaBosses`) + **Fúria** em `15%`
+## Como chegar na dimensão `i8_void` (Ritual Pós-Ender Dragon)
+1. **Crafte o `Selo do I8` (*Coração do Silêncio*)** na Crafting Table:
+   ```
+   [ Echo Shard    ] [ Elytra          ] [ Echo Shard    ]
+   [ Dragon Breath ] [ Nether Star     ] [ Dragon Breath ]
+   [ Shulker Shell ] [ Netherite Ingot ] [ Shulker Shell ]
+   ```
+2. **Monte o Altar do Vazio** em qualquer lugar:
+   - **`CRYING_OBSIDIAN`** no chão
+   - **`DRAGON_EGG`** (Ovo do Dragão) em cima dela *(por padrão **NÃO é consumido** — `portal.consume-dragon-egg: false`!)*
+   - **4 `END_ROD`** ou **4 `SOUL_LANTERN`** nos 4 lados (N/S/L/O), a **2 blocos** de distância
+3. **Clique com o botão direito no Ovo do Dragão** segurando o **`Selo do I8`** → raios, som de abertura do portal, fala dublada `portal_open.ogg` e uma **Fenda do Vazio** fica aberta por **60s**, puxando quem encostar para a dimensão `i8_void`!
+
+## Baseado no `LagLegalMastery` (Mais forte que o Ender Dragon buffado!)
+Calibrado **acima do Ender Dragon buffado** (`VanillaBosses`: 200 HP base → ~400 solo / ~1.000 em 4 jogadores no nível 50) e **acima de O Abismo** (`870 HP / 24 dmg`):
+- **HP base**: `2600` (`+55%` por jogador extra, `+2,5%` por nível médio acima de 20 → solo nv. 50 = **4.550 HP**, 4 players nv. 50 = **12.057 HP**)
+- **Armadura / Tenacidade**: `14` / `8` (aguenta combos de `Sharpness 10` e `Breach 6`)
+- **Dano por fase**: `20` (F1) → `28` (F2) → `36` (F3) (`+1,5%` por nível acima de 20)
+- **Fases em 66% e 33% HP** + **Fúria** em `15%`
 - **Contagem regressiva**: `15s` solo / `5s` grupo
 - **Timer de loot** (`45s`) e retorno automático para `hub`
 
@@ -24,8 +38,8 @@ Calibrado diretamente acima do boss final atual do servidor (**O Abismo**, `870 
 - Template pronto em [`resource-pack-template/`](./resource-pack-template/) com `pack.mcmeta` e `assets/i8boss/sounds.json`.
 
 ## Comandos
-- `/i8boss solo` / `/i8boss group` / `/i8boss join` / `/i8boss start` / `/i8boss leave` / `/i8boss status`
-- Admin: `/i8boss arena` | `/i8boss phase <2|3>` | `/i8boss stop` | `/i8boss reload`
+- `/i8boss info` | `/i8boss solo` | `/i8boss group` | `/i8boss join` | `/i8boss start` | `/i8boss leave` | `/i8boss status`
+- Admin: `/i8boss seal [jogador]` | `/i8boss portal` | `/i8boss arena` | `/i8boss phase <2|3>` | `/i8boss stop` | `/i8boss reload`
 
 ## Compilar
 ```powershell

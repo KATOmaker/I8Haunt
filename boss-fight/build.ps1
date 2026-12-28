@@ -37,7 +37,7 @@ if ($LASTEXITCODE -ne 0) { throw "javac falhou com codigo $LASTEXITCODE" }
 Get-ChildItem -LiteralPath "$root\src\main\resources" -File | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $classes -Force
 }
-$outJar = Join-Path $buildDir 'I8BossFight-1.0.0.jar'
+$outJar = Join-Path $buildDir 'I8BossFight-1.1.0.jar'
 if (Test-Path $outJar) { Remove-Item -LiteralPath $outJar -Force }
 Push-Location $classes
 try {
