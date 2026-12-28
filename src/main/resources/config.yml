@@ -1,0 +1,86 @@
+# ============================================================
+# I8Haunt v1.0.0 - configuracao
+# Tudo aqui e 100% visual/client-side: nenhuma alteracao no mundo,
+# nenhuma interacao com jogadores, nenhum dano, nenhum drop.
+# ============================================================
+
+entity:
+  # Nick da entidade (nome customizado e nome do perfil)
+  name: "I8"
+  # Mostrar o nick "I8" acima da cabeca quando o jogador avistar
+  show-name: true
+  # UUID do perfil usado como base da skin (perfil Mojang "i8")
+  profile-uuid: "742408728da244fb9d5acae51ab2dc39"
+  # Propriedade "textures" (base64) da skin enviada / perfil Mojang "i8"
+  # Contem a SKIN idêntica a imagem enviada (64x64), sem depender de lookup online.
+  skin-textures-value: "ewogICJ0aW1lc3RhbXAiIDogMTc5ODQ2MDIyNDgxOCwKICAicHJvZmlsZUlkIiA6ICI3NDI0MDg3MjhkYTI0NGZiOWQ1YWNhZTUxYWIyZGMzOSIsCiAgInByb2ZpbGVOYW1lIiA6ICJpOCIsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9hYjNmZDMyNjlkYjg5ZWQ0YzViMzMwNzc5MTEyZmUyNDBiYzliYTUxN2FlNDIxMmVjZWU4ZjQ2ODlkNTQzNzY2IgogICAgfSwKICAgICJDQVBFIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9lN2RmZWExNmRjODNjOTdkZjAxYTEyZmFiYmQxMjE2MzU5YzBjZDBlYTQyZjk5OTliNmU5N2M1ODQ5NjNlOTgwIgogICAgfQogIH0KfQ=="
+  skin-textures-signature: ""
+  # Partes de skin visíveis
+  cape: false
+  jacket: true
+  hats: true
+
+timing:
+  # Intervalo sorteado a cada manifestacao (pesos definem a chance de cada faixa)
+  # 30-40 min (35%), ~1h (25%), ~2h (20%), ~3h (20%)
+  intervals:
+    - { minutes: 35, weight: 35 }
+    - { minutes: 60, weight: 25 }
+    - { minutes: 120, weight: 20 }
+    - { minutes: 180, weight: 20 }
+  # Variacao aleatoria +/- (minutos) aplicada ao intervalo sorteado
+  jitter-minutes: 4
+  # Se nao havia clima/noite/caverna, tenta de novo depois de quantos minutos
+  retry-minutes: 10
+  # Tempo maximo que uma manifestacao fica sem ninguem olhar (segundos)
+  max-lifetime-seconds: 75
+  # A cada quantos ticks verificar se algum jogador viu o I8 (2 ticks = 0,1s)
+  check-sight-ticks: 2
+  # Nao repetir o mesmo jogador alvo em ate N sorteiros consecutivos
+  recent-target-memory: 3
+
+placement:
+  # Mundos onde o I8 pode aparecer
+  allowed-worlds:
+    - "world"
+  # Distancia minima 3D de QUALQUER jogador online (100% das vezes)
+  min-distance-from-any-player: 48
+  # Distancia maxima do jogador alvo (para aparecer "de longe", mas visivel)
+  max-distance-from-target: 96
+  # Exige linha de visao livre entre o alvo e o local do aparecimento
+  require-line-of-sight: true
+  # Cone de visao (graus) usado para detectar que o jogador "viu" o I8
+  sight-cone-degrees: 30
+  # Tentativas de escolha de local por manifestacao
+  max-position-attempts: 60
+
+atmosphere:
+  # Tick de inicio/fim da noite no Minecraft (12500 ~ crepusculo, 23500 ~ amanhecer)
+  night-start: 12500
+  night-end: 23500
+  # Mesmo sem chuva, noite ou caverna, chance de ainda assim aparecer (0.0 a 1.0)
+  chance-outside-atmosphere: 0.20
+
+particles:
+  enabled: true
+  # Cor vermelho-sangue (R, G, B)
+  color-rgb: [145, 0, 0]
+  # Multiplicador de quantidade de particulas (0.0 a 2.0)
+  density: 1.0
+
+sound:
+  enabled: true
+  # Som sutil quando a manifestacao aparece (tocados apenas no jogador, client-side)
+  spawn-sound: "AMBIENT_CAVE"
+  spawn-volume: 0.35
+  spawn-pitch: 0.80
+  # Som ao sumir (quando o jogador avista)
+  vanish-sound: "ENTITY_ENDERMAN_TELEPORT"
+  vanish-volume: 0.55
+  vanish-pitch: 0.70
+  # Som additional para formas mais bizarras (nivel alto)
+  heavy-sound: "ENTITY_WARDEN_HEARTBEAT"
+  heavy-volume: 0.30
+
+general:
+  debug: false

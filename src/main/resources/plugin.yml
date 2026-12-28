@@ -1,0 +1,15 @@
+name: I8Haunt
+version: 1.0.0
+main: laglegal.haunt.I8Haunt
+api-version: '26.3'
+description: Manifestacoes visuais do I8 a distancia, sem interacao com o mundo ou jogadores.
+author: LagLegal
+permissions:
+  i8haunt.admin:
+    description: Permite usar os comandos de teste e administracao do I8Haunt.
+    default: op
+commands:
+  i8haunt:
+    description: Comandos de administracao e teste do I8Haunt.
+    usage: /<command> [test [jogador]|reload|status]
+    permission: i8haunt.admin
